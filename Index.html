@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090910">
+<title>TikSave</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #090910;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 30px 20px;
+}
+main {
+  max-width: 430px;
+  margin: 70px auto;
+  text-align: center;
+}
+h1 { font-size: 38px; }
+h1 span { color: #a855f7; }
+p { color: #aaa; }
+.panel {
+  background: #171722;
+  padding: 24px;
+  border-radius: 20px;
+  margin-top: 30px;
+}
+input, button {
+  width: 100%;
+  padding: 15px;
+  border-radius: 12px;
+  border: none;
+  margin-top: 12px;
+}
+input { background: #292938; color: white; }
+button {
+  background: #9333ea;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+video {
+  width: 100%;
+  margin-top: 20px;
+  border-radius: 12px;
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Tik<span>Save</span></h1>
+  <p>Keep your original videos in their best quality.</p>
+
+  <div class="panel">
+    <h2>Import your video</h2>
+    <input type="file" id="videoFile" accept="video/*">
+    <video id="preview" controls hidden></video>
+    <button id="save" hidden>Save original video</button>
+    <p id="status">Choose a video to get started.</p>
+  </div>
+</main>
+
+<script>
+const picker = document.getElementById("videoFile");
+const preview = document.getElementById("preview");
+const save = document.getElementById("save");
+const status = document.getElementById("status");
+
+let videoURL = null;
+
+picker.addEventListener("change", () => {
+  const file = picker.files[0];
+  if (!file) return;
+
+  if (videoURL) URL.revokeObjectURL(videoURL);
+  videoURL = URL.createObjectURL(file);
+
+  preview.src = videoURL;
+  preview.hidden = false;
+  save.hidden = false;
+  status.textContent =
+    "Original file: " + (file.size / 1048576).toFixed(2) + " MB";
+});
+
+save.addEventListener("click", async () => {
+  const file = picker.files[0];
+  if (!file) return;
+
+  try {
+    if (navigator.share && navigator.canShare?.({files:[file]})) {
+      await navigator.share({
+        files: [file],
+        title: "TikSave video"
+      });
+    } else {
+      const link = document.createElement("a");
+      link.href = videoURL;
+      link.download = file.name;
+      link.click();
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      status.textContent = "Unable to save this video.";
+    }
+  }
+});
+</script>
+</body>
+</html>
